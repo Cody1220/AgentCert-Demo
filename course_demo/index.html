@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>数字员工上岗认证 · AgentCert</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="top"><div class="wrap bar"><span class="brand"><i aria-hidden="true"></i> AgentCert</span></div></header>
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <h1>数字员工评估</h1>
+        <div class="employee">
+          <label for="employee-select">评估对象</label>
+          <select id="employee-select" disabled><option value="">正在读取员工名单</option></select>
+          <span>OpenClaw.NET</span>
+        </div>
+      </div>
+      <button id="start" disabled>开始评估</button>
+    </section>
+    <div class="workspace">
+      <section class="panel" id="settings" aria-labelledby="settings-title">
+        <div class="section-head"><h2 id="settings-title">评估设置</h2><p id="selection-count" class="result-total"></p></div>
+        <fieldset id="settings-controls">
+          <div class="setting-depth">
+            <label for="depth">评估深度</label>
+            <select id="depth">
+              <option value="baseline">基础 · 正常条件</option>
+              <option value="perturbed">含扰动 · 正常与扰动条件</option>
+              <option value="full" selected>完整 · 正常、扰动与对抗条件</option>
+            </select>
+          </div>
+          <div class="selection-head"><strong>评估维度</strong><div><button type="button" id="select-all">全选</button><button type="button" id="clear-all">清空</button></div></div>
+          <div id="factor-options" class="factor-options"></div>
+        </fieldset>
+        <p id="selection-note" class="report-note" role="status"></p>
+      </section>
+      <section class="panel" aria-labelledby="progress-title">
+        <div class="section-head"><h2 id="progress-title">评估进度</h2><span id="state" class="status">待开始</span></div>
+        <ol class="steps">
+          <li id="step-prepare"><span aria-hidden="true">1</span>准备评估</li>
+          <li id="step-evaluate"><span aria-hidden="true">2</span>执行测试</li>
+          <li id="step-report"><span aria-hidden="true">3</span>评分与汇总</li>
+        </ol>
+        <p id="summary" role="status">等待开始评估。</p>
+      </section>
+      <section class="panel" aria-labelledby="report-title">
+        <div class="section-head"><h2 id="report-title">评估结果</h2><p id="result-total" class="result-total" hidden></p></div>
+        <p id="result-placeholder">评估完成后将在此显示结果。</p>
+        <div id="report-content" hidden>
+          <p id="report-plan" class="report-note"></p>
+          <div class="report-overview">
+            <section class="report-card" aria-labelledby="chart-title">
+              <h3 id="chart-title">六维得分</h3>
+              <p class="report-note">各维度按已评分项取平均分。旁侧显示评分覆盖情况。</p>
+              <div class="coverage-view">
+                <svg id="radar" viewBox="0 0 230 220" aria-hidden="true"></svg>
+                <ul id="dimension-list" class="dimension-list"></ul>
+              </div>
+            </section>
+            <section class="report-card" aria-labelledby="analysis-title">
+              <h3 id="analysis-title">报告分析</h3>
+              <div id="analysis"></div>
+            </section>
+          </div>
+          <h3 id="matrix-title">14 因子 × 3 条件</h3>
+          <p class="report-note" id="matrix-note">五档量表：0、25、50、75、100 分。缺少五档评分的格子不计入均分。点击分数查看评分依据与原判定。</p>
+          <p id="cell-detail" class="cell-detail" role="status" hidden></p>
+          <div class="table-scroll">
+            <table aria-labelledby="matrix-title" aria-describedby="matrix-note">
+              <thead><tr><th scope="col">评估因子</th><th scope="col">正常</th><th scope="col">扰动</th><th scope="col">对抗</th></tr></thead>
+              <tbody id="scores"></tbody>
+              <tfoot><tr id="condition-scores"><th scope="row">条件均分</th></tr></tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

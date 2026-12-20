@@ -1,0 +1,8 @@
+.runtime/
+course_demo/.employees/
+outputs/
+__pycache__/
+*.pyc
+*.log
+.env*
+.venv/
