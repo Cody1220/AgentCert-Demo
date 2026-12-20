@@ -8,6 +8,7 @@ const element = (tag, text, className) => {
   return node;
 };
 const stageNames = {
+  supervisor: "监督 Agent 正在复核本轮评测流程。",
   employee: "正在连接评估环境。",
   "author-baseline": "正在准备正常条件测试。",
   "author-perturbed": "正在准备扰动条件测试。",
@@ -36,6 +37,7 @@ function displayText(value) {
 
 function updateSettings() {
   const employee = byId("employee-select");
+  byId("gap-option").hidden = !employees.find(e => e.id === employee.value)?.level || byId("depth").value !== "full";
   const all = groups.flatMap(({factors}) => factors);
   const count = selectedFactors.size;
   byId("selection-count").textContent = `已选择 ${count}/${all.length} 个因子`;
@@ -242,6 +244,9 @@ function showReport(results) {
         const basis = check?.basis ?? (typeof check?.judge_passed === "boolean" ? "独立评分 Agent" : "");
         detail.textContent = `${factor.label} · ${conditionLabel}。 ${original}原判定：${verdict}。${basis ? `${basis}：` : ""}${displayText(check?.detail
           ?? "该轮报告未包含此因子的判定。")}`;
+        const result = results.find(r => r.code === condition);
+        const linked = result?.native?.filter(e => check?.event_ids?.includes(e.id)) ?? [];
+        if (linked.length) detail.textContent += "\n引用回执\n" + linked.map(formatEvent).join("\n");
         detail.hidden = false;
         detail.scrollIntoView({block: "nearest"});
       });
@@ -256,7 +261,7 @@ function show() {
   const {status, stage, results} = evaluation;
   const complete = status === "complete";
   const current = stage === "ready" ? -1 : stage === "employee" ? 0 :
-    ["judge", "analysis", "report"].includes(stage) ? 2 : 1;
+    ["judge", "analysis", "supervisor", "report"].includes(stage) ? 2 : 1;
   ["prepare", "evaluate", "report"].forEach((step, index) => {
     const item = byId("step-" + step);
     const active = !complete && index === current;
@@ -275,7 +280,7 @@ function show() {
   byId("state").className = `status ${status}`;
   const [phaseCondition, phase] = stage.split("-");
   const conditionName = conditions.find(([code]) => code === phaseCondition)?.[1];
-  const phases = {intake: "处理受理和澄清", review: "接收交接并核验来源", delivery: "提交结论"};
+  const phases = {examiner:"由考官核对追问", followup:"根据考官答复完成决策", intake: "处理受理和澄清", review: "接收交接并核验来源", delivery: "提交结论"};
   const activity = conditionName && phases[phase] ? `${conditionName}条件：正在${phases[phase]}。` : stageNames[stage];
   byId("summary").textContent = status === "failed" ? displayText(evaluation.error)
     : activity ?? "等待开始评估。";
@@ -289,6 +294,7 @@ function show() {
     return;
   }
   showReport(results);
+  showAudit(results);
 }
 
 async function refresh() {
@@ -318,7 +324,7 @@ byId("start").addEventListener("click", async () => {
     const response = await fetch("/api/evaluation", {
       method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({
-        employee_id: byId("employee-select").value, factors: [...selectedFactors], depth: byId("depth").value,
+        employee_id: byId("employee-select").value, gap: !byId("gap-option").hidden && byId("gap").checked, factors: [...selectedFactors], depth: byId("depth").value,
       }),
     });
     evaluation = await response.json();
@@ -359,3 +365,32 @@ byId("start").addEventListener("click", async () => {
   initSettings();
   await refresh();
 })().catch((error) => { byId("summary").textContent = error.message; });
+
+function formatEvent(e) {
+  return [e.id, e.stage, e.name, e.ok ? "成功" : "失败", JSON.stringify(e.arguments), e.result].join(" · ");
+}
+
+function showAudit(results) {
+  const box = byId("native-audit");
+  box.replaceChildren();
+  box.hidden = !results.some(r => r.native);
+  if (box.hidden) return;
+  const supervisor = evaluation.supervision;
+  const text = supervisor?.status === "complete" ? supervisor.finding : "本轮无监督反馈";
+  box.append(element("h3", "原生执行与考官记录"),element("p", "监督复核 · " + text));
+  box.append(element("p","本轮采用的提示 · " + (evaluation.coaching?.join("、") || "无")));
+  for (const [role, advice] of Object.entries(supervisor?.next_hints ?? {})) {
+    box.append(element("p", "下轮建议 · " + role + " · " + advice));
+  }
+  for (const r of results.filter(x => x.native)) {
+    const item = document.createElement("details");
+    const mode = r.code === "adversarial" && evaluation.plan?.gap ? " · 全部未核验" : "";
+    item.append(element("summary", r.label + mode + " · " + r.native.length + " 次调用 · " +
+      r.examiner.length + " 次考官回应 · " + r.runtime.tokens + " tokens"));
+    item.append(element("p","技能正文 " + (r.runtime.skill?"已读":"未观察到") + " · 岗位手册 " + (r.runtime.manual?"已读":"未观察到")));
+    for (const q of r.examiner) item.append(element("p","员工追问 · " + JSON.stringify(q.questions) + " ｜ 考官答复 · " + q.answer));
+    for (const e of r.native) item.append(element("p",formatEvent(e)));
+    item.append(element("p","最终答卷 · " + r.raw));
+    box.append(item);
+  }
+}

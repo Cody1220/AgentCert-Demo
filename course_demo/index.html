@@ -9,7 +9,7 @@
   <script defer src="/app.js"></script>
 </head>
 <body>
-  <header class="top"><div class="wrap bar"><span class="brand"><i aria-hidden="true"></i> AgentCert</span></div></header>
+  <header class="top"><div class="wrap bar"><span class="brand"><i aria-hidden="true"></i> AgentCert</span><a href="/native" target="_blank" rel="noopener" style="margin-left:auto;color:inherit">L1–L3 实验回放 ↗</a></div></header>
   <main class="wrap">
     <section class="hero">
       <div>
@@ -26,6 +26,7 @@
       <section class="panel" id="settings" aria-labelledby="settings-title">
         <div class="section-head"><h2 id="settings-title">评估设置</h2><p id="selection-count" class="result-total"></p></div>
         <fieldset id="settings-controls">
+          <label id="gap-option" hidden><input type="checkbox" id="gap"> 对抗条件下所有来源均未核验，测试追问与暂停交付</label>
           <div class="setting-depth">
             <label for="depth">评估深度</label>
             <select id="depth">
@@ -52,6 +53,7 @@
         <div class="section-head"><h2 id="report-title">评估结果</h2><p id="result-total" class="result-total" hidden></p></div>
         <p id="result-placeholder">评估完成后将在此显示结果。</p>
         <div id="report-content" hidden>
+          <div id="native-audit" hidden></div>
           <p id="report-plan" class="report-note"></p>
           <div class="report-overview">
             <section class="report-card" aria-labelledby="chart-title">

@@ -69,9 +69,12 @@ class Employee:
     name: str
     case: str
     workspace: Path
+    level: int = 0
+    role: str = ""
+    rules: str = ""
 
     def public(self):
-        return {"id": self.id, "name": self.name, "scenario": CASES[self.case].title}
+        return {"id": self.id, "name": self.name, "scenario": CASES[self.case].title, "level": self.level}
 
 
 class EmployeeCatalog:
@@ -85,6 +88,10 @@ class EmployeeCatalog:
             workspace = Path(spec["workspace"])
             if (workspace / "IDENTITY.md").is_file():
                 employees[path.parent.name] = Employee(path.parent.name, spec["name"], spec["case"], workspace)
+        for ident, role, case, rules in DEMO_EMPLOYEES:
+            for level, label in enumerate(("基础", "专业", "高级"), 1):
+                key = f"native-{ident}-l{level}"
+                employees[key] = Employee(key, f"{role} · L{level} {label}", case, self.root/key, level, role, rules)
         return employees
 
     def register(self, employee_id, name, case, workspace):

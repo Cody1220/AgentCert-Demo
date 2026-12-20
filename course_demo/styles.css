@@ -104,3 +104,9 @@ h3 { font-size: 1rem; margin: 0 0 8px; }
   .factor-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .result-total { white-space: normal; text-align: right; }
 }
+
+#native-audit { margin:16px 0; padding:16px; background:#f2f7f7; color:#183d42; border-radius:12px; overflow-wrap:anywhere; font-size:14px }
+#native-audit summary { cursor:pointer; font-weight:600; padding:8px 0 }
+#native-audit p { margin:8px 0; line-height:1.6 }
+#cell-detail { white-space:pre-wrap; overflow-wrap:anywhere }
+#gap-option:not([hidden]) { display:block; margin:12px 0; font-size:14px }
